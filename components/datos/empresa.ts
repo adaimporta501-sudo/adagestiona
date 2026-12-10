@@ -30,7 +30,7 @@ export const REDES = {
 
 // Página oficial de la Aduana Nacional de Bolivia (circulares y normativa)
 // TODO: si encuentran la página exacta de circulares, pegar ese link aquí
-export const ADUANA_NACIONAL = "https://www.aduana.gob.bo";
+export const ADUANA_NACIONAL = "https://www.aduana.gob.bo/NOR_circulares";
 
 // Ubicación de la oficina en Cochabamba
 const LAT = -17.3728982;

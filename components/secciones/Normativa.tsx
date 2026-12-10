@@ -1,10 +1,10 @@
 /* ============================================================
    NORMATIVA / CIRCULARES DE ADUANA
-   Banner con enlace a la página oficial de la Aduana Nacional.
-   El link se cambia en datos/empresa.ts → ADUANA_NACIONAL
+   Banner con enlace directo a las circulares y normativa
+   oficial de la Aduana Nacional sin fechas ni valores fijos.
    ============================================================ */
 import { BookOpen, ExternalLink, Landmark } from "lucide-react";
-import { ADUANA_NACIONAL } from "../datos/empresa";
+import { URL_CIRCULARES_ADUANA } from "../datos/tipoCambio";
 import Aparecer from "../utilidades/Aparecer";
 
 export default function Normativa() {
@@ -19,20 +19,26 @@ export default function Normativa() {
               <Landmark className="text-white" size={30} />
             </div>
             <div className="flex-1">
-              <p className="text-[11px] font-bold tracking-[0.25em] text-[#5FD3CF] mb-1">MANTENTE AL DÍA</p>
-              <h3 className="ada-titulo text-3xl md:text-4xl leading-none mb-2">Circulares y normativa aduanera</h3>
+              <p className="text-[11px] font-bold tracking-[0.25em] text-[#5FD3CF] mb-1">
+                MANTENTE AL DÍA
+              </p>
+              <h3 className="ada-titulo text-3xl md:text-4xl leading-none mb-2">
+                Circulares y normativa aduanera
+              </h3>
               <p className="text-[#B5C5E6] text-sm md:text-base">
-                Consulta las circulares y disposiciones vigentes en el sitio oficial de la Aduana Nacional. Si
-                tienes dudas sobre cómo te afectan, te asesoramos.
+                Consulta las circulares, cotizaciones y disposiciones vigentes
+                en el sitio oficial de la Aduana Nacional. Si tienes dudas sobre
+                cómo te afectan, te asesoramos.
               </p>
             </div>
             <a
-              href={ADUANA_NACIONAL}
+              href={URL_CIRCULARES_ADUANA}
               target="_blank"
               rel="noopener noreferrer"
               className="relative overflow-hidden ada-brillo shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#011B54] font-bold hover:scale-105 transition-transform"
             >
-              <BookOpen size={18} /> Ver Aduana Nacional <ExternalLink size={15} />
+              <BookOpen size={18} /> Ver Circulares Aduana{" "}
+              <ExternalLink size={15} />
             </a>
           </div>
         </div>
