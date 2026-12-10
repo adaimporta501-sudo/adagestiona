@@ -24,7 +24,8 @@ const fuenteTitulos = Barlow_Condensed({
   display: "swap",
 });
 
-const TITULO = "ADAGESTIONA GROUP S.R.L. | Agencia Despachante de Aduana en Cochabamba";
+const TITULO =
+  "ADAGESTIONA GROUP S.R.L. | Agencia Despachante de Aduana en Cochabamba";
 const DESCRIPCION =
   "Agencia despachante de aduana en Cochabamba, Bolivia. Importaciones, exportaciones, declaración de mercancías y pólizas de importación, clasificación arancelaria y asesoramiento técnico y logístico. Tu seguridad, nuestra prioridad.";
 
@@ -49,9 +50,9 @@ export const metadata: Metadata = {
     "ADAGESTIONA",
   ],
   icons: {
-    icon: "/images/icon.jpeg",
-    shortcut: "/images/icon.jpeg",
-    apple: "/images/icon.jpeg",
+    icon: "/images/logo.jpeg",
+    shortcut: "/images/logo.jpeg",
+    apple: "/images/logo.jpeg",
   },
   openGraph: {
     type: "website",
@@ -59,13 +60,15 @@ export const metadata: Metadata = {
     siteName: "ADAGESTIONA GROUP S.R.L.",
     title: TITULO,
     description: DESCRIPCION,
-    images: [{ url: "/images/icon.jpeg", alt: "Logo ADAGESTIONA GROUP S.R.L." }],
+    images: [
+      { url: "/images/logo.jpeg", alt: "Logo ADAGESTIONA GROUP S.R.L." },
+    ],
   },
   twitter: {
     card: "summary",
     title: TITULO,
     description: DESCRIPCION,
-    images: ["/images/icon.jpeg"],
+    images: ["/images/logo.jpeg"],
   },
 };
 
@@ -73,7 +76,11 @@ export const viewport: Viewport = {
   themeColor: "#011B54",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="es">
       <body
