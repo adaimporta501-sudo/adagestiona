@@ -1,5 +1,4 @@
 /* Iconos de Facebook, Instagram y WhatsApp (dibujados en SVG) */
-import { REDES } from "../datos/empresa";
 
 type Props = React.SVGProps<SVGSVGElement>;
 
@@ -23,11 +22,17 @@ export const IconoWhatsApp = (p: Props) => (
 
 // Lista de redes que aparece en el pie de página
 export const LISTA_REDES = [
-  { nombre: "Facebook", enlace: REDES.facebook, Icono: IconoFacebook, hover: "hover:bg-[#1877F2]" },
+  {
+    nombre: "Facebook",
+    enlace: "https://www.facebook.com/profile.php?id=61563477495846",
+    Icono: IconoFacebook,
+    hover: "hover:bg-[#1877F2]",
+  },
   {
     nombre: "Instagram",
-    enlace: REDES.instagram,
+    enlace: "https://www.instagram.com/adagestiona.s.r.l/",
     Icono: IconoInstagram,
-    hover: "hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7]",
+    hover:
+      "hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7]",
   },
 ];
