@@ -21,7 +21,8 @@ export default function BarraNavegacion() {
 
     // Marca en el menú la sección que se está viendo
     const observador = new IntersectionObserver(
-      (entradas) => entradas.forEach((e) => e.isIntersecting && setActivo(e.target.id)),
+      (entradas) =>
+        entradas.forEach((e) => e.isIntersecting && setActivo(e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" },
     );
     MENU.forEach((m) => {
@@ -57,7 +58,7 @@ export default function BarraNavegacion() {
           <span className="leading-none">
             <span className="block font-bold text-base md:text-lg tracking-wide">
               <span className="text-[#25B6B9]">ADA</span>GESTIONA
-              <span className="font-light text-white/80"> GROUP</span>
+              <span className="font-light text-white/80"> GROUP S.R.L.</span>
             </span>
             <span className="hidden sm:block text-[10px] tracking-[0.2em] text-[#5FD3CF] mt-1">
               AGENCIA DESPACHANTE DE ADUANA

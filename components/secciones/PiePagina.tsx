@@ -55,8 +55,9 @@ export default function PiePagina() {
             </a>
           </div>
           <div>
-            <h4 className="font-semibold mb-3">Síguenos</h4>
-            <div className="flex gap-3">
+            <h4 className="font-semibold mb-4 text-lg">Síguenos</h4>
+            {/* Móvil: dos tarjetas que ocupan todo el ancho. PC: botones grandes juntos */}
+            <div className="grid grid-cols-2 gap-4 md:flex md:gap-5">
               {LISTA_REDES.map(({ nombre, enlace, Icono, hover }) => (
                 <motion.a
                   key={nombre}
@@ -66,9 +67,9 @@ export default function PiePagina() {
                   aria-label={nombre}
                   whileHover={{ y: -6, rotate: -6, scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
-                  className={`w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white transition-all ${hover}`}
+                  className={`h-20 md:h-16 md:w-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white transition-all ${hover}`}
                 >
-                  <Icono className="w-5 h-5" />
+                  <Icono className="w-9 h-9 md:w-8 md:h-8" />
                 </motion.a>
               ))}
             </div>

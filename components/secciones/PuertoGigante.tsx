@@ -2,15 +2,16 @@
 /* ============================================================
    PUERTO GIGANTE (efecto 3D al hacer scroll)
    Video de fondo como protagonista + texto superior
-   y cifras compactas abajo para no tapar la escena.
+   y una franja sobria de datos de la empresa abajo.
    ============================================================ */
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
+import { Globe, Layers, MapPin, UserCheck } from "lucide-react";
 import { CIFRAS } from "../datos/contenido";
 import { IMAGENES } from "../datos/empresa";
 import Contador from "../utilidades/Contador";
@@ -19,24 +20,157 @@ const POSTER_PATIO =
   (IMAGENES as Record<string, string | undefined>).patioGigante ??
   "/images/barco-contenedores.jpg";
 
-/* Solo hay 1 oficina en Bolivia: se corrige aquí sin importar
-   lo que diga contenido.ts (número 1, sin "+" y en singular). */
-const CIFRAS_AJUSTADAS = CIFRAS.map((c) =>
-  /oficina/i.test(c.texto)
-    ? {
-        ...c,
-        numero: 1,
-        sufijo: "",
-        texto: c.texto.replace(/oficinas/gi, (m) =>
-          m[0] === "O" ? "Oficina" : "oficina",
-        ),
-      }
-    : c,
-);
+// Pon aquí tu endpoint activo de contador global si usas uno (evitando el 410 de counterapi.dev)
+const URL_CONTADOR_GLOBAL = "";
+
+// Base que se suma a las visitas reales para el número mostrado.
+// Ejemplo: base 160 + 1 visita real = 161 (el "1" real sale en otro color).
+// Para quitar la simulación más adelante, pon VISITAS_BASE = 0.
+const VISITAS_BASE = 160;
+
+/* Muestra el total (base + reales) y pinta con otro color los últimos
+   dígitos que corresponden a las visitas reales:
+   161 -> real = 1  -> el "1" final de otro color
+   170 -> real = 10 -> el "70" final de otro color */
+function NumeroVisitas({ real }: { real: number }) {
+  const total = VISITAS_BASE + real;
+  const texto = total.toLocaleString("es-BO");
+  const caracteres = texto.split("");
+  const marcados = new Array<boolean>(caracteres.length).fill(false);
+
+  let restantes = Math.max(1, String(real).length);
+  for (let i = caracteres.length - 1; i >= 0 && restantes > 0; i--) {
+    if (/\d/.test(caracteres[i])) {
+      marcados[i] = true;
+      restantes--;
+    }
+  }
+
+  return (
+    <>
+      <span>+</span>
+      {caracteres.map((c, i) => (
+        <span key={i} className={marcados[i] ? "text-[#5FD3CF]" : undefined}>
+          {c}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export default function PuertoGigante() {
   const reducir = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
+  const [visitas, setVisitas] = useState<number | null>(null);
+
+  useEffect(() => {
+    let activo = true;
+    const yaContado = sessionStorage.getItem("ada_visita_puerto");
+
+    if (!URL_CONTADOR_GLOBAL) {
+      // Respaldo local si aún no conectas un endpoint global activo
+      try {
+        const prev = Number(localStorage.getItem("ada_visitas_local") || "0");
+        const next = yaContado ? Math.max(prev, 1) : prev + 1;
+        localStorage.setItem("ada_visitas_local", String(next));
+        sessionStorage.setItem("ada_visita_puerto", "1");
+        if (activo) setVisitas(next);
+      } catch {
+        if (activo) setVisitas(1);
+      }
+      return () => {
+        activo = false;
+      };
+    }
+
+    const endpoint = yaContado
+      ? `${URL_CONTADOR_GLOBAL}/get`
+      : `${URL_CONTADOR_GLOBAL}/hit`;
+
+    fetch(endpoint)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!activo) return;
+        const valor =
+          typeof data?.value === "number"
+            ? data.value
+            : typeof data?.count === "number"
+              ? data.count
+              : null;
+        if (typeof valor === "number") {
+          setVisitas(valor);
+          sessionStorage.setItem("ada_visita_puerto", "1");
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  // Cifras tomadas de CIFRAS (si existen) para personalizado y servicios
+  const cifrasSinOficina = CIFRAS.filter((c) => !/oficina/i.test(c.texto));
+
+  const cifraServicios = cifrasSinOficina.find((c) =>
+    /servicio/i.test(c.texto),
+  ) ?? { numero: 5, sufijo: "" };
+
+  const cifraPersonalizado = cifrasSinOficina.find((c) =>
+    /personaliz/i.test(c.texto),
+  ) ?? { numero: 100, sufijo: "%" };
+
+  // Orden de jerarquía: 1. Bolivia (sede) | 2. Atención | 3. Servicios | 4. Visitas
+  const indicadores = [
+    {
+      id: "sede",
+      principal: true,
+      icono: MapPin,
+      tipo: "texto" as const,
+      superior: "Nuestra sede",
+      valorTexto: "Bolivia",
+      numero: 0,
+      sufijo: "",
+      etiqueta: "Oficina con atención directa",
+      descripcion: "",
+    },
+    {
+      id: "atencion",
+      principal: false,
+      icono: UserCheck,
+      tipo: "contador" as const,
+      superior: "",
+      valorTexto: "",
+      numero: cifraPersonalizado.numero,
+      sufijo: cifraPersonalizado.sufijo,
+      etiqueta: "Atención personalizada",
+      descripcion: "Seguimiento en cada trámite",
+    },
+    {
+      id: "servicios",
+      principal: false,
+      icono: Layers,
+      tipo: "contador" as const,
+      superior: "",
+      valorTexto: "",
+      numero: cifraServicios.numero,
+      sufijo: cifraServicios.sufijo,
+      etiqueta: "Servicios aduaneros",
+      descripcion: "Para cada tipo de operación",
+    },
+    {
+      id: "visitas",
+      principal: false,
+      icono: Globe,
+      tipo: "visitas" as const,
+      superior: "",
+      valorTexto: "",
+      numero: 0,
+      sufijo: "",
+      etiqueta: "Visitas al sitio",
+      descripcion: "",
+    },
+  ];
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -58,6 +192,14 @@ export default function PuertoGigante() {
     [0, 1],
     reducir ? ["0%", "0%"] : ["-6%", "4%"],
   );
+
+  // Anchos en escritorio: 4 + 3 + 3 + 2 = 12 columnas
+  const anchos: Record<string, string> = {
+    sede: "md:col-span-4",
+    atencion: "md:col-span-3",
+    servicios: "md:col-span-3",
+    visitas: "md:col-span-2",
+  };
 
   return (
     <section className="relative py-10 md:py-16 px-3 md:px-6">
@@ -89,7 +231,6 @@ export default function PuertoGigante() {
               <source src="/videos/almacen-contenedores.mp4" type="video/mp4" />
             </motion.video>
 
-            {/* Capa ligera: solo oscurece arriba (para el título) y funde abajo */}
             <div
               className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#000C2E]/55 via-transparent to-[#011B54]/90"
               aria-hidden
@@ -111,37 +252,93 @@ export default function PuertoGigante() {
             </p>
           </div>
 
-          {/* Zona inferior: cifras compactas */}
-          <div className="relative z-20 bg-[#011B54] px-4 py-4 md:px-10 md:py-5">
+          {/* Zona inferior: franja sobria de datos de la empresa */}
+          <div className="relative z-20 bg-[#011B54]">
             <div
               aria-hidden
               className="absolute inset-x-6 md:inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#5FD3CF]/60 to-transparent"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-3">
-              {CIFRAS_AJUSTADAS.map((c, i) => {
-                const Icono = c.icono;
+            <div className="grid grid-cols-1 md:grid-cols-12 px-2 md:px-8">
+              {indicadores.map((item, i) => {
+                const Icono = item.icono;
+
                 return (
                   <motion.div
-                    key={c.texto}
-                    initial={reducir ? false : { opacity: 0, y: 12 }}
+                    key={item.id}
+                    initial={reducir ? false : { opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: "some" }}
-                    transition={{ delay: 0.1 * i, duration: 0.4 }}
-                    whileHover={reducir ? undefined : { y: -3 }}
-                    className="group rounded-xl p-px bg-gradient-to-r from-[#5FD3CF]/60 via-[#25B6B9]/15 to-[#1E6FD9]/50"
+                    transition={{ delay: 0.08 * i, duration: 0.45 }}
+                    className={`${anchos[item.id]} min-w-0 px-4 md:px-6 ${
+                      item.principal ? "py-6 md:py-8" : "py-5 md:py-8"
+                    } ${
+                      i > 0
+                        ? "border-t border-white/10 md:border-t-0 md:border-l"
+                        : ""
+                    }`}
                   >
-                    <div className="flex items-center gap-3 rounded-[calc(0.75rem-1px)] bg-gradient-to-r from-[#0B2A6B] to-[#011B54] px-3 py-2.5 md:px-4 md:py-3">
-                      <div className="w-9 h-9 shrink-0 rounded-lg bg-gradient-to-br from-[#25B6B9] to-[#1E6FD9] ring-1 ring-white/20 flex items-center justify-center shadow-[0_4px_14px_-4px_rgba(37,182,185,0.8)] transition-transform duration-300 group-hover:scale-110">
-                        <Icono className="text-white" size={18} />
+                    <div className="flex items-center gap-4">
+                      <div
+                        className={`shrink-0 flex items-center justify-center rounded-full border text-[#5FD3CF] ${
+                          item.principal
+                            ? "h-14 w-14 border-[#5FD3CF]/50 bg-[#5FD3CF]/10"
+                            : "h-10 w-10 border-white/15 bg-white/[0.03]"
+                        }`}
+                      >
+                        <Icono
+                          size={item.principal ? 26 : 18}
+                          strokeWidth={1.6}
+                        />
                       </div>
-                      <div className="flex items-baseline gap-2 min-w-0">
-                        <span className="ada-titulo text-2xl md:text-3xl text-white leading-none">
-                          <Contador hasta={c.numero} sufijo={c.sufijo} />
+
+                      <div className="min-w-0">
+                        {item.superior && (
+                          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8FA8D6]">
+                            {item.superior}
+                          </span>
+                        )}
+
+                        <span
+                          className={`ada-titulo block whitespace-nowrap leading-none tabular-nums ${
+                            item.principal
+                              ? "text-5xl md:text-6xl text-[#5FD3CF]"
+                              : "text-3xl md:text-4xl text-white"
+                          }`}
+                        >
+                          {item.tipo === "texto" ? (
+                            item.valorTexto
+                          ) : item.tipo === "visitas" ? (
+                            visitas !== null ? (
+                              <NumeroVisitas real={visitas} />
+                            ) : (
+                              "—"
+                            )
+                          ) : (
+                            <Contador
+                              hasta={item.numero}
+                              sufijo={item.sufijo}
+                            />
+                          )}
                         </span>
-                        <span className="text-[#C4D3EE] text-xs md:text-sm leading-tight">
-                          {c.texto}
+
+                        <span
+                          className={`mt-2 block leading-snug ${
+                            item.principal
+                              ? "text-base md:text-lg font-semibold text-white"
+                              : item.tipo === "visitas"
+                                ? "text-xs text-[#8FA8D6]"
+                                : "text-sm font-medium text-white"
+                          }`}
+                        >
+                          {item.etiqueta}
                         </span>
+
+                        {item.descripcion && (
+                          <span className="mt-0.5 block text-xs leading-snug text-[#8FA8D6]">
+                            {item.descripcion}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </motion.div>
